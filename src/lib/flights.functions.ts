@@ -28,7 +28,7 @@ function demo(mode: Input["mode"], date: string): Flight[] {
 export const getFlights = createServerFn({ method: "GET" })
   .inputValidator((d: Input) => d)
   .handler(async ({ data }): Promise<{ flights: Flight[]; live: boolean }> => {
-    const key = process.env.SWEDAVIA_API_KEY;
+    const key = process.env["SWEDAVIA_API_KEY"];
     if (!key) return { flights: demo(data.mode, data.date), live: false };
     const res = await fetch(`https://api.swedavia.se/flightinfo/v2/${data.airport}/${data.mode}/${data.date}`, {
       headers: { "Ocp-Apim-Subscription-Key": key, Accept: "application/json" },
