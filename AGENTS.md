@@ -28,3 +28,4 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+- Flight info: Swedavia FlightInfo v2 is called from a server function with SWEDAVIA_API_KEY; falls back to demo data when unset (keeps key server-only).
