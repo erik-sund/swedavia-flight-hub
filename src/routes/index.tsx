@@ -35,96 +35,18 @@ function tone(s: string) {
   return "text-board-muted";
 }
 
-type Step = "menu" | "airport" | "when" | "flight" | "board" | "stopped";
-
 function Index() {
-  const [step, setStep] = useState<Step>("menu");
   const [airport, setAirport] = useState("ARN");
   const [mode, setMode] = useState<"departures" | "arrivals">("departures");
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [q, setQ] = useState("");
-  const [flightNo, setFlightNo] = useState("");
-  const showBoard = step === "board";
   const { data, isLoading, error } = useQuery({
     queryKey: ["flights", airport, mode, date],
     queryFn: () => getFlights({ data: { airport, mode, date } }),
     refetchInterval: 60_000,
-    enabled: showBoard,
   });
-  const term = (flightNo || q).toLowerCase().replace(/\s/g, "");
   const list = (data?.flights ?? []).filter((f: Flight) =>
-    `${f.flight} ${f.place} ${f.airline}`.toLowerCase().replace(/\s/g, "").includes(term) ||
-    `${f.flight} ${f.place} ${f.airline}`.toLowerCase().includes(q.toLowerCase()) && !flightNo);
-
-  const restart = () => { setStep("menu"); setQ(""); setFlightNo(""); };
-  const Stop = () => (
-    <div className="mt-8 flex flex-wrap gap-3">
-      {step !== "menu" && <button onClick={restart} className="field">← Main menu</button>}
-      <button onClick={() => setStep("stopped")} className="field text-destructive">■ Stop program</button>
-    </div>
-  );
-  const Opt = ({ n, label, onClick }: { n: string; label: string; onClick: () => void }) => (
-    <button onClick={onClick} className="board flex w-full items-center gap-4 p-4 text-left font-mono text-board-fg hover:bg-board-line/40">
-      <span className="text-board-accent">{n}.</span><span className="text-lg uppercase">{label}</span>
-    </button>
-  );
-  const today = (o: number) => { const d = new Date(); d.setDate(d.getDate() + o); return d.toISOString().slice(0, 10); };
-
-  if (step === "stopped") return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background">
-      <p className="font-display text-4xl font-bold text-foreground">Program stopped</p>
-      <button onClick={restart} className="field">Start again</button>
-    </main>
-  );
-
-  if (step !== "board") return (
-    <main className="min-h-screen bg-background px-4 py-8 md:px-10">
-      <div className="mx-auto max-w-3xl">
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-board-accent">Swedavia · Flight info</p>
-        {step === "menu" && <>
-          <h1 className="mt-2 font-display text-5xl font-bold text-foreground">What do you want to see?</h1>
-          <div className="mt-8 space-y-3">
-            <Opt n="1" label="↘ Arrivals" onClick={() => { setMode("arrivals"); setStep("airport"); }} />
-            <Opt n="2" label="↗ Departures" onClick={() => { setMode("departures"); setStep("airport"); }} />
-            <Opt n="3" label="Enter a specific flight number" onClick={() => setStep("flight")} />
-          </div>
-        </>}
-        {step === "airport" && <>
-          <h1 className="mt-2 font-display text-5xl font-bold text-foreground">Which airport?</h1>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            {AIRPORTS.map(([c, n], i) => <Opt key={c} n={String(i + 1)} label={`${c} — ${n}`} onClick={() => { setAirport(c); setStep("when"); }} />)}
-          </div>
-        </>}
-        {step === "when" && <>
-          <h1 className="mt-2 font-display text-5xl font-bold text-foreground">When?</h1>
-          <div className="mt-8 space-y-3">
-            <Opt n="1" label="Yesterday" onClick={() => { setDate(today(-1)); setStep("board"); }} />
-            <Opt n="2" label="Today" onClick={() => { setDate(today(0)); setStep("board"); }} />
-            <Opt n="3" label="Tomorrow" onClick={() => { setDate(today(1)); setStep("board"); }} />
-            <form className="flex gap-3" onSubmit={(e) => { e.preventDefault(); setStep("board"); }}>
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="field flex-1" />
-              <button className="field">Show</button>
-            </form>
-          </div>
-        </>}
-        {step === "flight" && <>
-          <h1 className="mt-2 font-display text-5xl font-bold text-foreground">Flight number?</h1>
-          <form className="mt-8 flex flex-wrap gap-3" onSubmit={(e) => { e.preventDefault(); if (flightNo.trim()) setStep("board"); }}>
-            <input autoFocus placeholder="e.g. SK400" value={flightNo} onChange={(e) => setFlightNo(e.target.value)} className="field flex-1 min-w-48" />
-            <select value={airport} onChange={(e) => setAirport(e.target.value)} className="field">
-              {AIRPORTS.map(([c, n]) => <option key={c} value={c}>{c} — {n}</option>)}
-            </select>
-            <select value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} className="field">
-              <option value="departures">Departing</option><option value="arrivals">Arriving</option>
-            </select>
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="field" />
-            <button className="field">Search</button>
-          </form>
-        </>}
-        <Stop />
-      </div>
-    </main>
-  );
+    `${f.flight} ${f.place} ${f.airline}`.toLowerCase().includes(q.toLowerCase()));
 
   return (
     <main className="min-h-screen bg-background px-4 py-8 md:px-10">
@@ -188,7 +110,6 @@ function Index() {
             </tbody>
           </table>
         </div>
-        <Stop />
       </div>
     </main>
   );
