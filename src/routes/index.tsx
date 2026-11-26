@@ -60,7 +60,6 @@ function Index() {
   const Stop = () => (
     <div className="mt-8 flex flex-wrap gap-3">
       {step !== "menu" && <button onClick={restart} className="field">← Main menu</button>}
-      <button onClick={() => setStep("stopped")} className="field text-destructive">■ Stop program</button>
     </div>
   );
   const Opt = ({ n, label, onClick }: { n: string; label: string; onClick: () => void }) => (
@@ -133,7 +132,7 @@ function Index() {
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.3em] text-board-accent">Swedavia · Flight info</p>
             <h1 className="mt-2 font-display text-5xl font-bold text-foreground md:text-6xl">
-              {mode === "departures" ? "Avgångar" : "Ankomster"}
+              {mode === "departures" ? "Departures" : "Arrivals"}
             </h1>
             <p className="mt-1 text-muted-foreground">{AIRPORTS.find((a) => a[0] === airport)?.[1]}</p>
           </div>
